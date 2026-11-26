@@ -27,6 +27,7 @@ def firma_ca_dict(firma: Firma) -> dict:
 def create_app(client: ClientAnaf | None = None) -> Flask:
     app = Flask(__name__)
     app.json.ensure_ascii = False
+    app.json.mimetype = "application/json; charset=utf-8" 
     client = client or ClientAnaf()
 
     @app.get("/")

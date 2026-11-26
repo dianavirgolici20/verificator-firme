@@ -89,3 +89,8 @@ def test_pagina_principala_se_incarca(browser):
     r = browser.get("/")
     assert r.status_code == 200
     assert b"<html" in r.data.lower()
+
+def test_raspunsul_declara_utf8_pentru_diacritice(browser):
+    r = browser.post("/api/verifica", json={"cuiuri": ["12345675"]})
+    assert r.headers["Content-Type"] == "application/json; charset=utf-8"
+    assert "potrivește" in r.get_data(as_text=True)
