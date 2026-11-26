@@ -8,6 +8,12 @@ from datetime import date
 
 from .anaf import ClientAnaf, EroareAnaf, Firma
 from .cui import CuiInvalid
+from .semnale import semnale
+
+ETICHETE = {
+    "pericol": "⚠ ATENȚIE:",
+    "info":    "ℹ Info:    ",
+}
 
 
 def da_nu(valoare: bool) -> str:
@@ -29,6 +35,9 @@ def formateaza(f: Firma) -> str:
     ]
     if f.data_radiere:
         randuri.append(f"  Radiată:           {f.data_radiere}")
+
+    for semnal in semnale(f):
+        randuri.append(f"  {ETICHETE[semnal.nivel]} {semnal.mesaj}")
     return "\n".join(randuri)
 
 

@@ -21,6 +21,8 @@ def test_afiseaza_firmele_gasite_si_negasite(capsys):
     assert "EXEMPLU SOFTWARE SRL (CUI 12345674)" in iesire
     assert "Inactivă:          da (din 2025-06-10)" in iesire
     assert "CUI 24681350: nu există" in iesire
+    assert "⚠ ATENȚIE: Firma e inactivă din 2025-06-10." in iesire
+    assert "ℹ Info:" in iesire
 
 
 def test_cui_invalid_cod_2_si_mesaj(capsys):
@@ -31,3 +33,4 @@ def test_cui_invalid_cod_2_si_mesaj(capsys):
 def test_anaf_cazut_cod_1_si_mesaj(capsys):
     assert main(["12345674"], client=client_fals(eroare=AnafIndisponibil("timeout"))) == 1
     assert "Eroare ANAF" in capsys.readouterr().err
+
