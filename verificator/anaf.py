@@ -73,8 +73,7 @@ class RezultatInterogare:
     negasite: list[int]             # CUI-uri valide, dar pe care ANAF nu le are
 
 
-# ---- transportul HTTP real -----------------------------------------------------
-
+#transportul HTTP
 def transport_urllib(url: str, corp: bytes, timeout: float) -> tuple[int, bytes]:
     cerere = urllib.request.Request(
         url, data=corp, method="POST",
@@ -88,7 +87,7 @@ def transport_urllib(url: str, corp: bytes, timeout: float) -> tuple[int, bytes]
         raise AnafIndisponibil(f"Nu am putut contacta ANAF: {e}") from e
 
 
-# ---- parsarea --------------------------------------------------------------------
+#parsarea
 
 def _text(sectiune: dict, cheie: str) -> str:
     valoare = sectiune.get(cheie)
@@ -160,7 +159,7 @@ def parseaza_raspuns(corp: bytes) -> RezultatInterogare:
     return RezultatInterogare(gasite, negasite)
 
 
-# ---- clientul ----------------------------------------------------------------------
+#clientul
 
 class ClientAnaf:
     def __init__(self, transport: Transport = transport_urllib, url: str = URL_TVA,

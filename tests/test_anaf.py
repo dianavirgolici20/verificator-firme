@@ -30,8 +30,7 @@ class TransportFals:
         return self.status, self.corp
 
 
-# ---- parsarea ---------------------------------------------------------------------
-
+#parsarea
 def test_formatul_real_fara_invelis_si_cu_perioade_ca_lista():
     r = parseaza_raspuns(fisier("anaf_raspuns_real.json"))
     assert [f.cui for f in r.gasite] == [ACTIVA, INACTIVA]
@@ -79,7 +78,7 @@ def test_campuri_lipsa_nu_strica_parsarea():
     assert f.cui == ACTIVA and f.denumire == "" and f.platitor_tva is False
 
 
-# ---- cererea trimisa ----------------------------------------------------------------
+#cererea trimisa
 
 def test_cererea_are_formatul_cerut_de_anaf():
     t = TransportFals(corp=fisier("anaf_raspuns_real.json"))
