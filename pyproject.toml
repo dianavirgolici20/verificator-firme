@@ -1,0 +1,9 @@
+[project]
+name = "verificator-firme"
+version = "0.1.0"
+description = "Verifică firme din România după CUI, cu datele publice ANAF"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
