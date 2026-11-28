@@ -3,7 +3,7 @@ import pytest
 from verificator.cui import CuiInvalid, cifra_de_control, este_valid, normalizeaza, valideaza
 
 
-# ---- cifra de control ---------------------------------------------------------
+#cifra de control
 
 def test_cifra_de_control_exemplu_calculat_de_mana():
     # 1439984 -> 001439984
@@ -23,7 +23,7 @@ def test_restul_10_devine_0():
     pytest.fail("nu am gasit niciun caz cu restul 10")
 
 
-# ---- CUI-uri valide -------------------------------------------------------------
+#CUI-uri valide
 
 @pytest.mark.parametrize("text, cui", [
     ("14399840", 14399840),
@@ -45,7 +45,7 @@ def test_orice_corp_cu_cifra_lui_de_control_e_valid():
         assert este_valid(corp + str(cifra_de_control(corp)))
 
 
-# ---- CUI-uri invalide -------------------------------------------------------------
+#CUI-uri invalide
 
 @pytest.mark.parametrize("text, fragment", [
     ("", "gol"),

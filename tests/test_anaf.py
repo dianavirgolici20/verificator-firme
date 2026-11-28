@@ -118,7 +118,7 @@ def test_mai_mult_de_100_de_cuiuri_e_refuzat():
     assert t.cereri == []
 
 
-# ---- statusuri HTTP si erori de retea ------------------------------------------------
+#status-uri http si erori de retea
 
 def test_o_singura_firma():
     t = TransportFals(corp=fisier("anaf_raspuns_real.json"))

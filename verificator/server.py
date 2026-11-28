@@ -1,8 +1,3 @@
-"""Serverul web: pagina + API-ul pe care îl folosește pagina.
-
-Pornire:  python -m verificator.server
-Apoi deschizi în browser:  http://127.0.0.1:5000
-"""
 
 from __future__ import annotations
 

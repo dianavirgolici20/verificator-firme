@@ -1,15 +1,4 @@
-"""Validarea codului unic de înregistrare (CUI / CIF) al firmelor din România.
 
-Validăm local, înainte de orice apel la ANAF: un CUI greșit tastat e prins imediat,
-fără să consumăm din limita de o cerere pe secundă a serviciului.
-
-Algoritmul cifrei de control:
-  1. Ultima cifră a CUI-ului este cifra de control.
-  2. Celelalte cifre se completează cu zerouri la stânga până la 9 cifre.
-  3. Se înmulțește fiecare cifră cu cheia 7 5 3 2 1 7 5 3 2 și se adună rezultatele.
-  4. Suma se înmulțește cu 10, apoi se ia restul împărțirii la 11.
-  5. Dacă restul e 10, cifra de control este 0; altfel este chiar restul.
-"""
 
 from __future__ import annotations
 
