@@ -1,95 +1,113 @@
 # Verificator de firme
 
-Verifică rapid firmele din România după CUI, folosind datele publice ANAF: dacă firma
-există, e activă, e plătitoare de TVA și e înscrisă în RO e-Factura.
+A quick way to check Romanian companies by their tax ID (CUI), using public data from
+ANAF, the Romanian tax authority: whether the company exists, whether it is active and
+whether it is registered for VAT.
 
-**Pentru cine:** freelanceri (PFA) și firme mici care vor să-și verifice clienții și
-furnizorii înainte să emită o factură sau să semneze un contract. Azi, verificarea se face
-de mână, pe site-ul ANAF, firmă cu firmă.
+**Who it's for:** freelancers and small businesses who want to check a client or supplier
+before issuing an invoice or signing a contract. Today this is done by hand on the ANAF
+website, one company at a time.
 
-## Rulare
+## Running it
 
-Ai nevoie de Python 3.10 sau mai nou.
+You need Python 3.10 or newer.
 
 ```bash
 pip install -r requirements-dev.txt
 ```
 
-**Pagina web:**
+**Web page:**
 
 ```bash
 python -m verificator.server
 ```
 
-Apoi deschizi în browser http://127.0.0.1:5000
+Then open http://127.0.0.1:5000 in your browser.
 
-**Linia de comandă:**
+**Command line:**
 
 ```bash
 python -m verificator RO14399840
 python -m verificator 14399840 12345674 --data 2026-11-01
 ```
 
-**Teste:**
+**Tests:**
 
 ```bash
 pytest
 ```
 
-## Ce face acum
+The interface text is in Romanian, since the app is meant for Romanian users.
 
-- [x] Validează CUI-ul local (cifra de control), înainte de orice apel la ANAF
-- [x] Verifică până la 100 de firme într-o singură cerere la ANAF
-- [x] Afișează: denumire, adresă, stare, CAEN, TVA, TVA la încasare, split TVA, e-Factura, inactivitate
-- [x] Semnale de atenție: firmă inactivă sau radiată (pericol), neplătitoare de TVA (info)
-- [x] Server web cu API (`POST /api/verifica`)
-- [ ] Pagina web
-- [ ] Verificare în lot dintr-un fișier CSV (cu respectarea limitei de o cerere pe secundă)
-- [ ] Cache local (SQLite)
-- [ ] Conversia facturilor din EUR în RON la cursul BNR
+## Features
 
-## Cum circulă datele
+- [x] Validates the CUI locally (check digit) before calling ANAF
+- [x] Checks up to 100 companies in a single ANAF request
+- [x] Shows name, address, status, activity code (CAEN), VAT, cash-basis VAT, split VAT, inactivity
+- [x] Warning signals: inactive or deregistered company (danger), not VAT-registered (info)
+- [x] Web server with a JSON API (`POST /api/verifica`)
+- [x] Web page: search form, result cards, info sections, mobile layout
+- [ ] Batch check from a CSV file (respecting the one-request-per-second limit)
+- [ ] Local cache (SQLite)
+- [ ] Converting EUR invoices to RON at the National Bank (BNR) rate
+
+## How the data flows
+
+Command line:
 
 ```
-CUI tastat ──► validare locală ──► cerere POST la ANAF ──► parsare ──► Firma ──► afișare
- "RO 1439..."   (cui.py)            (anaf.py, transport)    (anaf.py)   (dataclass)  (__main__.py)
+typed CUI ──► local validation ──► POST request to ANAF ──► parsing ──► Firma ──► output
+"RO 1439..."   (cui.py)            (anaf.py, transport)     (anaf.py)   (dataclass) (__main__.py)
                    │                        │
-                   └─ CUI greșit:           └─ rețea căzută / ANAF 5xx:
-                      mesaj clar, cod 2        mesaj clar, cod 1
+                   └─ invalid CUI:          └─ network down / ANAF 5xx:
+                      clear message, exit 2    clear message, exit 1
 ```
 
-## Structura
+Web page:
+
+```
+index.html ──fetch POST /api/verifica──► server.py ──► cui.py + anaf.py ──► ANAF
+    ▲                                        │
+    └──── JSON {firme, negasite, erori} ◄────┘
+          → cards built in JavaScript
+```
+
+## Project structure
 
 ```
 verificator/
-  cui.py        validarea CUI (algoritmul cifrei de control)
-  anaf.py       clientul ANAF: cererea, parsarea, erorile
-  semnale.py    semnalele de atenție
-  server.py     serverul web (Flask) și API-ul pentru pagină
-  __main__.py   linia de comandă
-web/            pagina web (HTML, CSS, JavaScript)
+  cui.py        CUI validation (check digit algorithm)
+  anaf.py       ANAF client: request, parsing, errors
+  semnale.py    warning signals
+  server.py     web server (Flask) and the API used by the page
+  __main__.py   command line interface
+web/            web page (HTML, CSS, JavaScript in one file)
 tests/
-  date/         răspunsuri ANAF de exemplu (date fictive), vezi tests/date/README.md
-  test_*.py     teste, fără rețea
-docs/decizii/   deciziile tehnice și motivele lor
+  date/         sample ANAF responses (fictional data), see tests/date/README.md
+  test_*.py     tests, no network needed
+docs/decizii/   technical decisions and the reasoning behind them
 ```
 
-## Sursa datelor
+## Data source
 
-Serviciul web public ANAF pentru registrul plătitorilor de TVA, versiunea 9:
+ANAF's public web service for the VAT payer registry, version 9:
 `POST https://webservicesp.anaf.ro/api/PlatitorTvaRest/v9/tva`
 
-- fără autentificare;
-- maximum 100 de CUI-uri per cerere și maximum o cerere pe secundă;
-- documentația: [servicii web sincrone ANAF](https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/servicii_sincron.html).
+- no authentication;
+- at most 100 CUIs per request and at most one request per second;
+- documentation (in Romanian): [ANAF synchronous web services](https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/servicii_sincron.html).
 
-## Decizii tehnice
+This project is not affiliated with ANAF.
 
-| | Decizie |
+## Technical decisions
+
+The decision records are written in Romanian.
+
+| | Decision |
 |---|---|
-| [001](docs/decizii/001-fara-dependente-externe.md) | Doar biblioteca standard Python (`urllib`), fără `requests` |
-| [002](docs/decizii/002-transport-injectabil.md) | Transportul HTTP e un parametru, ca testele să ruleze fără rețea |
-| [003](docs/decizii/003-documentatie-vs-realitate.md) | Acceptăm și formatul din documentație, și pe cel trimis efectiv de ANAF |
-| [004](docs/decizii/004-validare-cui-locala.md) | Validăm CUI-ul local, înainte de apel |
-| [005](docs/decizii/005-e-factura-nu-e-semnal.md) | Câmpul e-Factura nu e semnal de atenție |
-| [006](docs/decizii/006-flask-pentru-pagina-web.md) | Flask pentru serverul web |
+| [001](docs/decizii/001-fara-dependente-externe.md) | Python standard library only (`urllib`), no `requests` |
+| [002](docs/decizii/002-transport-injectabil.md) | The HTTP transport is a parameter, so tests run without a network |
+| [003](docs/decizii/003-documentatie-vs-realitate.md) | Accept both the documented response format and the one ANAF actually sends |
+| [004](docs/decizii/004-validare-cui-locala.md) | Validate the CUI locally, before calling ANAF |
+| [005](docs/decizii/005-e-factura-nu-e-semnal.md) | The e-Factura registry field is not a warning signal |
+| [006](docs/decizii/006-flask-pentru-pagina-web.md) | Flask for the web server |
